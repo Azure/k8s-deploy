@@ -1,24 +1,7 @@
-# Private-cluster release gate (1ES pipeline).
-#
-# Runs the k8s-deploy action against a real private AKS cluster before a release
-# is published. The internal release orchestrator must queue this pipeline for
-# a reviewed pipeline-definition revision, pass the release branch and exact
-# candidate SHA, and wait for success before it tags or publishes the release.
-# The candidate is checked out separately; its pipeline YAML is never loaded.
-#
-# This pipeline intentionally has no CI or PR trigger. It uses a governed WIF
-# service connection and must never execute code supplied by a pull request.
-#
-# The node24 JS action is invoked as `node lib/index.js` with inputs supplied via
-# INPUT_* env vars. There is no action.yml default injection here, so keep INPUT_*
-# in sync with action.yml; skip-tls-verify (getBooleanInput) and GITHUB_WORKFLOW
-# must be set or the action throws.
-#
-# The pipeline does not create/delete the resource group (it must already exist);
-# it only creates and deletes a per-build cluster inside it. Azure DevOps pipeline
-# UI triggers must also remain disabled because UI settings override this YAML.
-# The service connection must use a custom role scoped to the shared resource
-# group; do not grant subscription-wide Contributor or Owner.
+# Queue a reviewed definition revision, not PR or candidate YAML.
+# A trusted integration must authorize the candidate and wait for this result.
+# Keep CI/PR triggers disabled in Azure DevOps UI as well as this definition.
+# Restrict the service connection to this pipeline and the pre-created test RG.
 
 parameters:
    - name: releaseCandidateBranch
@@ -150,7 +133,6 @@ extends:
                            node lib/index.js
                      env:
                         KUBECONFIG: $(HOME)/.kube/config
-                        # Inputs supplied via INPUT_* (no action.yml injection here).
                         INPUT_ACTION: deploy
                         INPUT_STRATEGY: basic
                         INPUT_TRAFFIC-SPLIT-METHOD: pod
@@ -170,9 +152,7 @@ extends:
                         INPUT_FORCE: 'false'
                         INPUT_SERVER-SIDE: 'false'
                         INPUT_TIMEOUT: 10m
-                        # Emulate the GitHub Action context used in annotations and
-                        # manifest path containment. A workflow-style path avoids an
-                        # unnecessary GitHub API request for its display name.
+                        # A workflow path avoids a GitHub API lookup for its name.
                         GITHUB_WORKSPACE: $(releaseCandidateDirectory)
                         RUNNER_TEMP: $(Agent.TempDirectory)
                         GITHUB_REPOSITORY: Azure/k8s-deploy
