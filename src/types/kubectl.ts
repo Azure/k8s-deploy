@@ -65,8 +65,10 @@ export class Kubectl {
       namespace?: string
    ): Promise<ExecOutput> {
       return await this.execute(
-         ['describe', resourceType, resourceName].concat(
-            this.getFlags(namespace)
+         this.commandWithOperands(
+            ['describe'],
+            [resourceType, resourceName],
+            namespace
          ),
          silent
       )
@@ -110,13 +112,12 @@ export class Kubectl {
       annotation: string,
       namespace?: string
    ): Promise<ExecOutput> {
-      const args = [
-         'annotate',
-         resourceType,
-         resourceName,
-         annotation,
-         '--overwrite'
-      ].concat(this.getFlags(namespace))
+      const args = this.commandWithOperands(
+         ['annotate'],
+         [resourceType, resourceName, annotation],
+         namespace,
+         ['--overwrite']
+      )
       return await this.execute(args)
    }
 
@@ -127,13 +128,12 @@ export class Kubectl {
    ): Promise<ExecOutput> {
       const filesToAnnotate = createInlineArray(files)
       core.debug(`annotating ${filesToAnnotate} with annotation ${annotation}`)
-      const args = [
-         'annotate',
-         '-f',
-         filesToAnnotate,
-         annotation,
-         '--overwrite'
-      ].concat(this.getFlags(namespace))
+      const args = this.commandWithOperands(
+         ['annotate'],
+         [annotation],
+         namespace,
+         ['-f', filesToAnnotate, '--overwrite']
+      )
       return await this.execute(args)
    }
 
@@ -142,13 +142,11 @@ export class Kubectl {
       labels: string[],
       namespace?: string
    ): Promise<ExecOutput> {
-      const args = [
-         'label',
+      const args = this.commandWithOperands(['label'], labels, namespace, [
          '-f',
          createInlineArray(files),
-         ...labels,
          '--overwrite'
-      ].concat(this.getFlags(namespace))
+      ])
       return await this.execute(args)
    }
 
@@ -165,12 +163,12 @@ export class Kubectl {
       namespace?: string,
       timeout?: string
    ): Promise<ExecOutput> {
-      const command = ['rollout', 'status', `${resourceType}/${name}`].concat(
-         this.getFlags(namespace)
+      const command = this.commandWithOperands(
+         ['rollout', 'status'],
+         [`${resourceType}/${name}`],
+         namespace,
+         timeout ? [`--timeout=${timeout}`] : []
       )
-      if (timeout) {
-         command.push(`--timeout=${timeout}`)
-      }
       return await this.execute(command)
    }
 
@@ -184,50 +182,60 @@ export class Kubectl {
          'fetching resource of type ' + resourceType + ' and name ' + name
       )
       return await this.execute(
-         ['get', `${resourceType}/${name}`, '-o', 'json'].concat(
-            this.getFlags(namespace)
+         this.commandWithOperands(
+            ['get'],
+            [`${resourceType}/${name}`],
+            namespace,
+            ['-o', 'json']
          ),
          silentFailure
       )
    }
 
+   /** For code-owned commands/options only; use typed methods for manifest data. */
    public executeCommand(command: string, args?: string, timeout?: string) {
       if (!command) throw new Error('Command must be defined')
       const a = args ? [args] : []
-      return this.execute(
-         [command, ...a.concat(this.getFlags())],
-         false,
-         timeout
-      )
+      const commandArgs = [command, ...a, ...this.getFlags()]
+      if (timeout) commandArgs.push(`--timeout=${timeout}`)
+      return this.execute(commandArgs)
    }
 
+   /** Delete positional resource operands, never caller-supplied options. */
    public delete(
       args: string | string[],
       namespace?: string,
       timeout?: string
    ) {
-      if (typeof args === 'string')
-         return this.execute(
-            ['delete', args].concat(this.getFlags(namespace)),
-            false,
-            timeout
-         )
       return this.execute(
-         ['delete', ...args.concat(this.getFlags(namespace))],
-         false,
-         timeout
+         this.commandWithOperands(
+            ['delete'],
+            typeof args === 'string' ? [args] : args,
+            namespace,
+            timeout ? [`--timeout=${timeout}`] : []
+         )
       )
    }
 
-   protected async execute(
-      args: string[],
-      silent: boolean = false,
-      timeout?: string
-   ) {
-      if (timeout) {
-         args.push(`--timeout=${timeout}`)
-      }
+   /** Keep manifest-derived operands out of kubectl's option parser. */
+   private commandWithOperands(
+      command: string[],
+      operands: string[],
+      namespace?: string,
+      options: string[] = []
+   ): string[] {
+      // Assemble all options before dispatch so local and private execution
+      // receive identical argv. Nothing may append options after the separator.
+      return [
+         ...command,
+         ...options,
+         ...this.getFlags(namespace),
+         '--',
+         ...operands
+      ]
+   }
 
+   protected async execute(args: string[], silent: boolean = false) {
       // core.debug(`Kubectl run with command: ${this.kubectlPath} ${args}`)
       core.debug(
          `Kubectl run with command: ${this.kubectlPath} ${args.join(' ')}`
@@ -250,7 +258,7 @@ export class Kubectl {
 
       const ns = this.getNamespace(namespaceOverride)
       if (ns) {
-         flags.push('--namespace', ns)
+         flags.push(`--namespace=${ns}`)
       }
 
       return flags
