@@ -121,14 +121,10 @@ function createTempManifestsDirectory(): string {
  * True when the argv contains a filename flag. Operates on discrete argv
  * elements rather than a substring search over a flattened command, so a
  * resource name or annotation value that merely contains "-f " cannot
- * trigger a false positive.
+ * trigger a false positive. The option terminator excludes positional data.
  */
 export function containsFilenames(args: string[]): boolean {
-   return args.some(
-      (arg, i) =>
-         (FILENAME_FLAGS.includes(arg) && i < args.length - 1) ||
-         FILENAME_FLAGS.some((flag) => arg.startsWith(`${flag}=`))
-   )
+   return extractFileNames(args).length > 0
 }
 
 function copyToShallowName(filename: string): string {
@@ -164,6 +160,7 @@ export function replaceFileNamesWithShallowNamesRelativeToTemp(
 
    for (let i = 0; i < result.length; i++) {
       const arg = result[i]
+      if (arg === '--') break
 
       if (FILENAME_FLAGS.includes(arg) && i < result.length - 1) {
          result[i + 1] = result[i + 1]
@@ -193,6 +190,7 @@ export function extractFileNames(args: string[]): string[] {
 
    for (let i = 0; i < args.length; i++) {
       const arg = args[i]
+      if (arg === '--') break
 
       if (FILENAME_FLAGS.includes(arg) && i < args.length - 1) {
          fileNames.push(...args[i + 1].split(','))

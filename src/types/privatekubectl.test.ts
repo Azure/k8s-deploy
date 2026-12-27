@@ -97,7 +97,7 @@ describe('Private kubectl', () => {
 
       await expect(mockKube.executeCommand('az', 'test')).rejects.toThrow(
          Error(
-            `Call to private cluster failed. Command: 'kubectl az test --insecure-skip-tls-verify --namespace namespace', errormessage: ${errorMsg}`
+            `Call to private cluster failed. Command: 'kubectl az test --insecure-skip-tls-verify --namespace=namespace', errormessage: ${errorMsg}`
          )
       )
    })
@@ -177,10 +177,10 @@ describe('PrivateKubectl command injection (CWE-78)', () => {
       await kubectl.delete(['deployment', 'my-app'])
       expect(argvSeenByCluster(invokedCommand())).toEqual([
          'delete',
+         '--namespace=test-ns',
+         '--',
          'deployment',
-         'my-app',
-         '--namespace',
-         'test-ns'
+         'my-app'
       ])
    })
 
@@ -194,10 +194,10 @@ describe('PrivateKubectl command injection (CWE-78)', () => {
          'annotate',
          '-f',
          'a.yml',
-         annotation,
          '--overwrite',
-         '--namespace',
-         'test-ns'
+         '--namespace=test-ns',
+         '--',
+         annotation
       ])
    })
 
@@ -219,7 +219,7 @@ describe('PrivateKubectl command injection (CWE-78)', () => {
 
          const argv = argvSeenByCluster(invokedCommand())
          // The payload arrives as inert data inside a single argument.
-         expect(argv[3]).toBe(annotation)
+         expect(argv[6]).toBe(annotation)
          // Exactly the arguments we intended, nothing more.
          expect(argv).toHaveLength(7)
       }
@@ -239,10 +239,10 @@ describe('PrivateKubectl command injection (CWE-78)', () => {
 
          expect(argvSeenByCluster(invokedCommand())).toEqual([
             'delete',
+            '--namespace=test-ns',
+            '--',
             'deployment',
-            maliciousName,
-            '--namespace',
-            'test-ns'
+            maliciousName
          ])
       }
    )
@@ -262,10 +262,10 @@ describe('PrivateKubectl command injection (CWE-78)', () => {
 
       expect(argvSeenByCluster(invokedCommand())).toEqual([
          'delete',
+         `--namespace=${badNs}`,
+         '--',
          'deployment',
-         'my-app',
-         '--namespace',
-         badNs
+         'my-app'
       ])
    })
 

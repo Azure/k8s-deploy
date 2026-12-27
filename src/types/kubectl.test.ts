@@ -63,7 +63,7 @@ describe('Kubectl class', () => {
          expect(result).toBe(mockExecReturn)
          expect(exec.getExecOutput).toHaveBeenCalledWith(
             kubectlPath,
-            ['apply', '-f', configPaths, '--namespace', testNamespace],
+            ['apply', '-f', configPaths, `--namespace=${testNamespace}`],
             {silent: false}
          )
       })
@@ -78,8 +78,7 @@ describe('Kubectl class', () => {
                'apply',
                '-f',
                configPaths[0] + ',' + configPaths[1] + ',' + configPaths[2],
-               '--namespace',
-               testNamespace
+               `--namespace=${testNamespace}`
             ],
             {silent: false}
          )
@@ -96,8 +95,7 @@ describe('Kubectl class', () => {
                '-f',
                configPaths[0] + ',' + configPaths[1] + ',' + configPaths[2],
                '--force',
-               '--namespace',
-               testNamespace
+               `--namespace=${testNamespace}`
             ],
             {silent: false}
          )
@@ -114,8 +112,7 @@ describe('Kubectl class', () => {
                '-f',
                configPaths[0] + ',' + configPaths[1] + ',' + configPaths[2],
                '--server-side',
-               '--namespace',
-               testNamespace
+               `--namespace=${testNamespace}`
             ],
             {silent: false}
          )
@@ -133,8 +130,7 @@ describe('Kubectl class', () => {
                configPaths[0] + ',' + configPaths[1] + ',' + configPaths[2],
                '--force',
                '--server-side',
-               '--namespace',
-               testNamespace
+               `--namespace=${testNamespace}`
             ],
             {silent: false}
          )
@@ -156,8 +152,7 @@ describe('Kubectl class', () => {
                '-f',
                configPaths[0] + ',' + configPaths[1] + ',' + configPaths[2],
                `--timeout=${TEST_TIMEOUT}`,
-               '--namespace',
-               testNamespace
+               `--namespace=${testNamespace}`
             ],
             {silent: false}
          )
@@ -180,8 +175,7 @@ describe('Kubectl class', () => {
                configPaths[0] + ',' + configPaths[1] + ',' + configPaths[2],
                '--force',
                `--timeout=${TEST_TIMEOUT}`,
-               '--namespace',
-               testNamespace
+               `--namespace=${testNamespace}`
             ],
             {silent: false}
          )
@@ -204,8 +198,7 @@ describe('Kubectl class', () => {
                configPaths[0] + ',' + configPaths[1] + ',' + configPaths[2],
                '--server-side',
                `--timeout=${TEST_TIMEOUT}`,
-               '--namespace',
-               testNamespace
+               `--namespace=${testNamespace}`
             ],
             {silent: false}
          )
@@ -220,10 +213,10 @@ describe('Kubectl class', () => {
             kubectlPath,
             [
                'describe',
+               `--namespace=${testNamespace}`,
+               '--',
                resourceType,
-               resourceName,
-               '--namespace',
-               testNamespace
+               resourceName
             ],
             {silent: false}
          )
@@ -240,10 +233,10 @@ describe('Kubectl class', () => {
             kubectlPath,
             [
                'describe',
+               `--namespace=${otherNamespace}`,
+               '--',
                resourceType,
-               resourceName,
-               '--namespace',
-               otherNamespace
+               resourceName
             ],
             {silent}
          )
@@ -258,10 +251,10 @@ describe('Kubectl class', () => {
             kubectlPath,
             [
                'describe',
+               `--namespace=${testNamespace}`,
+               '--',
                resourceType,
-               resourceName,
-               '--namespace',
-               testNamespace
+               resourceName
             ],
             {silent: true}
          )
@@ -278,10 +271,10 @@ describe('Kubectl class', () => {
             kubectlPath,
             [
                'describe',
+               `--namespace=${otherNamespace}`,
+               '--',
                resourceType,
-               resourceName,
-               '--namespace',
-               otherNamespace
+               resourceName
             ],
             {silent}
          )
@@ -301,12 +294,12 @@ describe('Kubectl class', () => {
             kubectlPath,
             [
                'annotate',
+               '--overwrite',
+               `--namespace=${testNamespace}`,
+               '--',
                resourceType,
                resourceName,
-               annotation,
-               '--overwrite',
-               '--namespace',
-               testNamespace
+               annotation
             ],
             {silent: false}
          )
@@ -322,12 +315,12 @@ describe('Kubectl class', () => {
             kubectlPath,
             [
                'annotate',
+               '--overwrite',
+               `--namespace=${otherNamespace}`,
+               '--',
                resourceType,
                resourceName,
-               annotation,
-               '--overwrite',
-               '--namespace',
-               otherNamespace
+               annotation
             ],
             {silent: false}
          )
@@ -344,10 +337,10 @@ describe('Kubectl class', () => {
                'annotate',
                '-f',
                file,
-               annotation,
                '--overwrite',
-               '--namespace',
-               testNamespace
+               `--namespace=${testNamespace}`,
+               '--',
+               annotation
             ],
             {silent: false}
          )
@@ -360,10 +353,10 @@ describe('Kubectl class', () => {
                'annotate',
                '-f',
                file,
-               annotation,
                '--overwrite',
-               '--namespace',
-               otherNamespace
+               `--namespace=${otherNamespace}`,
+               '--',
+               annotation
             ],
             {silent: false}
          )
@@ -380,10 +373,10 @@ describe('Kubectl class', () => {
                'annotate',
                '-f',
                files.join(','),
-               annotation,
                '--overwrite',
-               '--namespace',
-               testNamespace
+               `--namespace=${testNamespace}`,
+               '--',
+               annotation
             ],
             {silent: false}
          )
@@ -396,10 +389,10 @@ describe('Kubectl class', () => {
                'annotate',
                '-f',
                files.join(','),
-               annotation,
                '--overwrite',
-               '--namespace',
-               otherNamespace
+               `--namespace=${otherNamespace}`,
+               '--',
+               annotation
             ],
             {silent: false}
          )
@@ -416,10 +409,10 @@ describe('Kubectl class', () => {
                'label',
                '-f',
                file,
-               ...labels,
                '--overwrite',
-               '--namespace',
-               testNamespace
+               `--namespace=${testNamespace}`,
+               '--',
+               ...labels
             ],
             {silent: false}
          )
@@ -431,10 +424,10 @@ describe('Kubectl class', () => {
                'label',
                '-f',
                file,
-               ...labels,
                '--overwrite',
-               '--namespace',
-               otherNamespace
+               `--namespace=${otherNamespace}`,
+               '--',
+               ...labels
             ],
             {silent: false}
          )
@@ -451,10 +444,10 @@ describe('Kubectl class', () => {
                'label',
                '-f',
                files.join(','),
-               ...labels,
                '--overwrite',
-               '--namespace',
-               testNamespace
+               `--namespace=${testNamespace}`,
+               '--',
+               ...labels
             ],
             {silent: false}
          )
@@ -466,10 +459,10 @@ describe('Kubectl class', () => {
                'label',
                '-f',
                files.join(','),
-               ...labels,
                '--overwrite',
-               '--namespace',
-               otherNamespace
+               `--namespace=${otherNamespace}`,
+               '--',
+               ...labels
             ],
             {silent: false}
          )
@@ -479,7 +472,7 @@ describe('Kubectl class', () => {
          expect(await kubectl.getAllPods()).toBe(mockExecReturn)
          expect(exec.getExecOutput).toHaveBeenCalledWith(
             kubectlPath,
-            ['get', 'pods', '-o', 'json', '--namespace', testNamespace],
+            ['get', 'pods', '-o', 'json', `--namespace=${testNamespace}`],
             {silent: true}
          )
       })
@@ -495,9 +488,9 @@ describe('Kubectl class', () => {
             [
                'rollout',
                'status',
-               `${resourceType}/${name}`,
-               '--namespace',
-               testNamespace
+               `--namespace=${testNamespace}`,
+               '--',
+               `${resourceType}/${name}`
             ],
             {silent: false}
          )
@@ -509,9 +502,9 @@ describe('Kubectl class', () => {
             [
                'rollout',
                'status',
-               `${resourceType}/${name}`,
-               '--namespace',
-               otherNamespace
+               `--namespace=${otherNamespace}`,
+               '--',
+               `${resourceType}/${name}`
             ],
             {silent: false}
          )
@@ -528,10 +521,10 @@ describe('Kubectl class', () => {
             [
                'rollout',
                'status',
-               `${resourceType}/${name}`,
-               '--namespace',
-               testNamespace,
-               '--timeout=5m'
+               '--timeout=5m',
+               `--namespace=${testNamespace}`,
+               '--',
+               `${resourceType}/${name}`
             ],
             {silent: false}
          )
@@ -547,11 +540,11 @@ describe('Kubectl class', () => {
             kubectlPath,
             [
                'get',
-               `${resourceType}/${name}`,
                '-o',
                'json',
-               '--namespace',
-               testNamespace
+               `--namespace=${testNamespace}`,
+               '--',
+               `${resourceType}/${name}`
             ],
             {silent: false}
          )
@@ -563,11 +556,11 @@ describe('Kubectl class', () => {
             kubectlPath,
             [
                'get',
-               `${resourceType}/${name}`,
                '-o',
                'json',
-               '--namespace',
-               otherNamespace
+               `--namespace=${otherNamespace}`,
+               '--',
+               `${resourceType}/${name}`
             ],
             {silent}
          )
@@ -579,7 +572,7 @@ describe('Kubectl class', () => {
          expect(await kubectl.executeCommand(command)).toBe(mockExecReturn)
          expect(exec.getExecOutput).toHaveBeenCalledWith(
             kubectlPath,
-            [command, '--namespace', testNamespace],
+            [command, `--namespace=${testNamespace}`],
             {silent: false}
          )
 
@@ -590,7 +583,7 @@ describe('Kubectl class', () => {
          )
          expect(exec.getExecOutput).toHaveBeenCalledWith(
             kubectlPath,
-            [command, args, '--namespace', testNamespace],
+            [command, args, `--namespace=${testNamespace}`],
             {silent: false}
          )
       })
@@ -600,7 +593,7 @@ describe('Kubectl class', () => {
          expect(await kubectl.delete(arg)).toBe(mockExecReturn)
          expect(exec.getExecOutput).toHaveBeenCalledWith(
             kubectlPath,
-            ['delete', arg, '--namespace', testNamespace],
+            ['delete', `--namespace=${testNamespace}`, '--', arg],
             {silent: false}
          )
 
@@ -608,7 +601,7 @@ describe('Kubectl class', () => {
          await kubectl.delete(arg, otherNamespace)
          expect(exec.getExecOutput).toHaveBeenCalledWith(
             kubectlPath,
-            ['delete', arg, '--namespace', otherNamespace],
+            ['delete', `--namespace=${otherNamespace}`, '--', arg],
             {silent: false}
          )
       })
@@ -618,7 +611,7 @@ describe('Kubectl class', () => {
          expect(await kubectl.delete(args)).toBe(mockExecReturn)
          expect(exec.getExecOutput).toHaveBeenCalledWith(
             kubectlPath,
-            ['delete', ...args, '--namespace', testNamespace],
+            ['delete', `--namespace=${testNamespace}`, '--', ...args],
             {silent: false}
          )
 
@@ -626,7 +619,7 @@ describe('Kubectl class', () => {
          await kubectl.delete(args, otherNamespace)
          expect(exec.getExecOutput).toHaveBeenCalledWith(
             kubectlPath,
-            ['delete', ...args, '--namespace', otherNamespace],
+            ['delete', `--namespace=${otherNamespace}`, '--', ...args],
             {silent: false}
          )
       })
@@ -663,7 +656,11 @@ describe('Kubectl class', () => {
       kubectl.executeCommand(command)
       expect(exec.getExecOutput).toHaveBeenCalledWith(
          kubectlPath,
-         [command, '--insecure-skip-tls-verify', '--namespace', testNamespace],
+         [
+            command,
+            '--insecure-skip-tls-verify',
+            `--namespace=${testNamespace}`
+         ],
          {silent: false}
       )
 
@@ -707,8 +704,7 @@ describe('Kubectl namespace handling', () => {
             'apply',
             '-f',
             configPaths,
-            '--namespace',
-            testNamespace
+            `--namespace=${testNamespace}`
          ],
          description: 'namespace provided'
       }
