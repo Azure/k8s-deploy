@@ -11,7 +11,7 @@ import {K8sObject} from '../types/k8sObject.js'
 
 export const urlFileKind = 'urlfile'
 
-let moveCounter = 0
+let tempFileCounter = 0
 
 export function getTempDirectory(): string {
    return process.env['RUNNER_TEMP'] || os.tmpdir()
@@ -114,7 +114,7 @@ export function moveFileToTmpDir(originalFilepath: string) {
    const tempDirectory = getTempDirectory()
    const ext = path.extname(safeSource)
    const base = path.basename(safeSource, ext)
-   const uniqueName = `${base}_${getCurrentTime()}_${moveCounter++}${ext}`
+   const uniqueName = `${base}_${getCurrentTime()}_${tempFileCounter++}${ext}`
    const newPath = path.join(tempDirectory, uniqueName)
 
    core.debug(`reading original contents from path: ${originalFilepath}`)
@@ -128,7 +128,7 @@ export function moveFileToTmpDir(originalFilepath: string) {
 }
 
 function getNewTempManifestFileName(kind: string, name: string) {
-   const filePath = `${kind}_${name}_${getCurrentTime().toString()}`
+   const filePath = `${kind}_${name}_${getCurrentTime()}_${tempFileCounter++}`
    const tempDirectory = getTempDirectory()
    return path.join(tempDirectory, path.basename(filePath))
 }
