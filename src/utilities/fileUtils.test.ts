@@ -222,6 +222,27 @@ describe('moveFileToTmpDir', () => {
    })
 })
 
+describe('writeObjectsToFile', () => {
+   it('keeps objects that share a kind and name but not a namespace', () => {
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rt-'))
+      vi.stubEnv('RUNNER_TEMP', tmpDir)
+      vi.setSystemTime(0)
+      const objects = ['staging', 'prod'].map((namespace) => ({
+         kind: 'Deployment',
+         metadata: {name: 'app', namespace}
+      }))
+
+      const files = fileUtils.writeObjectsToFile(objects)
+
+      expect(
+         files.map((file) => JSON.parse(fs.readFileSync(file, 'utf8')))
+      ).toEqual(objects)
+      vi.useRealTimers()
+      vi.unstubAllEnvs()
+      fs.rmSync(tmpDir, {recursive: true, force: true})
+   })
+})
+
 describe('assertPathWithinWorkspace', () => {
    let workspace: string
    let outside: string
