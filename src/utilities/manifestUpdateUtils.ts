@@ -89,10 +89,8 @@ function updateContainerImagesInManifestFiles(
          if (!isWorkloadEntity(obj.kind)) return obj
 
          containers.forEach((container: string) => {
-            let [imageName] = container.split(':')
-            if (imageName.includes('@')) {
-               imageName = imageName.split('@')[0]
-            }
+            // drop the digest and tag, but keep a registry port such as localhost:5000/app
+            const imageName = container.split('@')[0].replace(/:[^:/]*$/, '')
             updateImagesInK8sObject(obj, imageName, container)
          })
 
