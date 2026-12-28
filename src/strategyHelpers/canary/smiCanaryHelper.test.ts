@@ -21,12 +21,15 @@ vi.mock('@actions/core', async (importOriginal) => {
 
 import * as core from '@actions/core'
 import * as fs from 'fs'
+import * as os from 'os'
+import * as path from 'path'
 import {Kubectl} from '../../types/kubectl.js'
 import {
    deploySMICanary,
    redirectTrafficToCanaryDeployment,
    redirectTrafficToStableDeployment
 } from './smiCanaryHelper.js'
+import {deleteCanaryDeployment} from './canaryHelper.js'
 
 vi.mock('../../types/kubectl')
 
@@ -209,6 +212,26 @@ describe('SMI Canary Helper tests', () => {
             false,
             TIMEOUT_240S
          )
+      })
+
+      test('should reject manifests that contain empty YAML documents', async () => {
+         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ws-'))
+         const files = [path.join(dir, 'service.yml')]
+         fs.writeFileSync(
+            files[0],
+            '---\n# comment\n---\nkind: Service\nmetadata:\n  name: web\n---\n'
+         )
+         kubectlApplySpy.mockResolvedValue(mockSuccessResult)
+         const kubectlDeleteSpy = vi
+            .spyOn(kc, 'delete')
+            .mockResolvedValue(mockSuccessResult)
+
+         await redirectTrafficToStableDeployment(kc, files)
+         await deleteCanaryDeployment(kc, files, true)
+
+         expect(kubectlApplySpy).toHaveBeenCalledTimes(1)
+         expect(kubectlDeleteSpy).toHaveBeenCalledTimes(2)
+         fs.rmSync(dir, {recursive: true})
       })
 
       test('should throw error when kubectl apply fails during traffic redirect to stable', async () => {

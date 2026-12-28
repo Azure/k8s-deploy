@@ -28,4 +28,17 @@ describe('manifestUpdateUtils', () => {
          manifestUpdateUtils.moveFilesToTmpDir(originalFilePaths)
       expect(newFilePaths).toEqual(expected)
    })
+
+   it('should skip empty YAML documents', () => {
+      vi.mocked(fs.readFileSync).mockReturnValueOnce(
+         '---\n# comment\n---\nkind: Service\n---\n'
+      )
+      vi.mocked(fs.writeFileSync).mockClear()
+
+      manifestUpdateUtils.updateManifestFiles(['service.yaml'])
+
+      expect(vi.mocked(fs.writeFileSync).mock.calls[0][1]).toBe(
+         'kind: Service\n'
+      )
+   })
 })

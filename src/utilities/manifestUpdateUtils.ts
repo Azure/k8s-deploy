@@ -83,7 +83,10 @@ function updateContainerImagesInManifestFiles(
 
    filePaths.forEach((filePath: string) => {
       const fileContents = fs.readFileSync(filePath, 'utf8')
-      const inputObjects = yaml.loadAll(fileContents) as K8sObject[]
+      // a leading or trailing '---' parses as a null document
+      const inputObjects = yaml
+         .loadAll(fileContents)
+         .filter(Boolean) as K8sObject[]
 
       const updatedObjects = inputObjects.map((obj) => {
          if (!isWorkloadEntity(obj.kind)) return obj

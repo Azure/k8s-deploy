@@ -271,9 +271,9 @@ async function adjustTraffic(
    for (const filePath of manifestFilePaths) {
       try {
          const fileContents = fs.readFileSync(filePath).toString()
-         const parsedYaml: K8sObject[] = yaml.loadAll(
-            fileContents
-         ) as K8sObject[]
+         const parsedYaml: K8sObject[] = yaml
+            .loadAll(fileContents)
+            .filter(Boolean) as K8sObject[]
 
          for (const inputObject of parsedYaml) {
             const name = inputObject.metadata.name
