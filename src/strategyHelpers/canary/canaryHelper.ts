@@ -217,7 +217,7 @@ async function cleanUpCanary(
       try {
          const fileContents = fs.readFileSync(filePath).toString()
 
-         const parsedYaml: any[] = yaml.loadAll(fileContents)
+         const parsedYaml: any[] = yaml.loadAll(fileContents).filter(Boolean)
          for (const inputObject of parsedYaml) {
             const name = inputObject.metadata.name
             const kind = inputObject.kind
