@@ -170,7 +170,7 @@ Replace `<full-commit-sha>` with the 40-character commit SHA of the [release](ht
      namespace: 'myapp'
      manifests: |
         dir/manifestsDirectory
-     images: 'contoso.azurecr.io/myapp:${{ event.run_id }}'
+     images: 'contoso.azurecr.io/myapp:${{ github.run_id }}'
      imagepullsecrets: |
         image-pull-secret1
         image-pull-secret2
@@ -202,7 +202,7 @@ Replace `<full-commit-sha>` with the 40-character commit SHA of the [release](ht
 - uses: Azure/k8s-deploy@v7
   with:
      namespace: 'myapp'
-     images: 'contoso.azurecr.io/myapp:${{ event.run_id }}'
+     images: 'contoso.azurecr.io/myapp:${{ github.run_id }}'
      imagepullsecrets: |
         image-pull-secret1
         image-pull-secret2
@@ -221,7 +221,7 @@ To promote/reject the canary created by the above snippet, the following YAML sn
 - uses: Azure/k8s-deploy@v7
   with:
      namespace: 'myapp'
-     images: 'contoso.azurecr.io/myapp:${{ event.run_id }}'
+     images: 'contoso.azurecr.io/myapp:${{ github.run_id }}'
      imagepullsecrets: |
         image-pull-secret1
         image-pull-secret2
@@ -239,7 +239,7 @@ To promote/reject the canary created by the above snippet, the following YAML sn
 - uses: Azure/k8s-deploy@v7
   with:
      namespace: 'myapp'
-     images: 'contoso.azurecr.io/myapp:${{ event.run_id }}'
+     images: 'contoso.azurecr.io/myapp:${{ github.run_id }}'
      imagepullsecrets: |
         image-pull-secret1
         image-pull-secret2
@@ -260,7 +260,7 @@ To promote/reject the canary created by the above snippet, the following YAML sn
 - uses: Azure/k8s-deploy@v7
   with:
      namespace: 'myapp'
-     images: 'contoso.azurecr.io/myapp:${{ event.run_id }} '
+     images: 'contoso.azurecr.io/myapp:${{ github.run_id }}'
      imagepullsecrets: |
         image-pull-secret1
         image-pull-secret2
@@ -279,7 +279,7 @@ To promote/reject the canary created by the above snippet, the following YAML sn
 - uses: Azure/k8s-deploy@v7
   with:
      namespace: 'myapp'
-     images: 'contoso.azurecr.io/myapp:${{ event.run_id }}'
+     images: 'contoso.azurecr.io/myapp:${{ github.run_id }}'
      imagepullsecrets: |
         image-pull-secret1
         image-pull-secret2
@@ -299,7 +299,7 @@ To promote/reject the green workload created by the above snippet, the following
 - uses: Azure/k8s-deploy@v7
   with:
      namespace: 'myapp'
-     images: 'contoso.azurecr.io/myapp:${{ event.run_id }}'
+     images: 'contoso.azurecr.io/myapp:${{ github.run_id }}'
      imagepullsecrets: |
         image-pull-secret1
         image-pull-secret2
@@ -340,9 +340,12 @@ jobs:
          - uses: azure/setup-kubectl@v4
 
          # Set the target AKS cluster.
-         - uses: Azure/aks-set-context@v4
+         - uses: Azure/login@v2
            with:
               creds: '${{ secrets.AZURE_CREDENTIALS }}'
+
+         - uses: Azure/aks-set-context@v4
+           with:
               cluster-name: contoso
               resource-group: contoso-rg
 
@@ -360,7 +363,7 @@ jobs:
                  manifests/deployment.yml
                  manifests/service.yml
               images: |
-                 demo.azurecr.io/k8sdemo:${{ github.sha }}
+                 contoso.azurecr.io/k8sdemo:${{ github.sha }}
               imagepullsecrets: |
                  demo-k8s-secret
 ```
@@ -406,7 +409,7 @@ jobs:
                  manifests/deployment.yml
                  manifests/service.yml
               images: |
-                 demo.azurecr.io/k8sdemo:${{ github.sha }}
+                 contoso.azurecr.io/k8sdemo:${{ github.sha }}
               imagepullsecrets: |
                  demo-k8s-secret
 ```
@@ -433,7 +436,7 @@ jobs:
               password: ${{ secrets.REGISTRY_PASSWORD }}
 
          - run: |
-              docker build . -t contoso.azurecr.io/k8sdemo:${{ github.sha }} --label dockerfile-path=https://github.com/${{github.repo}}/blob/${{github.sha}}/Dockerfile
+              docker build . -t contoso.azurecr.io/k8sdemo:${{ github.sha }} --label dockerfile-path=https://github.com/${{github.repository}}/blob/${{github.sha}}/Dockerfile
               docker push contoso.azurecr.io/k8sdemo:${{ github.sha }}
 ```
 
@@ -466,9 +469,12 @@ jobs:
          - uses: azure/setup-kubectl@v4
 
          # Set the target AKS cluster.
-         - uses: Azure/aks-set-context@v4
+         - uses: Azure/login@v2
            with:
               creds: '${{ secrets.AZURE_CREDENTIALS }}'
+
+         - uses: Azure/aks-set-context@v4
+           with:
               cluster-name: contoso
               resource-group: contoso-rg
 
@@ -503,7 +509,7 @@ jobs:
 ## Traceability Fields Support
 
 - Environment variable `HELM_CHART_PATHS` is a list of helmchart files expected by k8s-deploy - it will be populated automatically if you are using k8s-bake to generate the manifests.
-- Use script to build image and add dockerfile-path label to it. The value expected is the link to the dockerfile: https://github.com/${{github.repo}}/blob/${{github.sha}}/Dockerfile. If your dockerfile is in the same repo and branch where the workflow is run, it can be a relative path and it will be converted to a link for traceability.
+- Use script to build image and add dockerfile-path label to it. The value expected is the link to the dockerfile: https://github.com/${{github.repository}}/blob/${{github.sha}}/Dockerfile. If your dockerfile is in the same repo and branch where the workflow is run, it can be a relative path and it will be converted to a link for traceability.
 - Run docker login action for each image registry - in case image build and image deploy are two distinct jobs in the same or separate workflows.
 
 ## Contributing
